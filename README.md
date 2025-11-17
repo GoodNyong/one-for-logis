@@ -1,189 +1,264 @@
-# MSA 기반 B2B 대상 물류 관리 및 배송 플랫폼 - One for logis 🚚
-<img src="https://github.com/user-attachments/assets/5c963d36-6a47-4710-b7f5-927e0ad553fa" alt="one-for-logis" width="100%" />
+# one-for-logis
 
-</a>
+> 물류의 모든 과정을 하나로 연결하는 스마트 통합 물류 플랫폼
 
-<br>
+[![Java](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-blue)](https://www.docker.com/)
 
-# 📦 Project Overview (프로젝트 개요)
-전국 허브 간 물류 이동 경로를 관리하고, 배송 상태를 실시간 추적할 수 있는 MSA 기반 물류 관리 플랫폼. <br>
-허브 간 최단 경로 탐색(다익스트라 적용), Redis 캐싱 및 Kafka 이벤트 기반 구조를 통해 안정성과 확장성을 확보합니다.
+## 📋 프로젝트 소개
 
-## 🗓️ 개발 기간
-2025.10.31 ~ 2025.11.13
+**one-for-logis**는 전국 17개 지역 허브를 기반으로 한 B2B 물류 관리 시스템입니다.
+마이크로서비스 아키텍처(MSA)로 설계되어 확장 가능하고 안정적인 물류 프로세스를 제공합니다.
 
-</br>
+### 핵심 기능
+- 🏢 **허브 & 경로 관리**: 다익스트라 알고리즘 기반 최단 경로 계산, Redis 3단계 캐싱
+- 🏭 **업체 & 상품 관리**: 허브별 업체 관리, 실시간 재고 추적
+- 📦 **주문 & 배송 관리**: 자동 배송 생성, 라운드로빈 담당자 할당, 실시간 상태 추적
+- 🔔 **AI 기반 알림**: Google Gemini API를 활용한 출발 시한 계산, Slack 실시간 알림
+- 🔐 **4단계 권한 시스템**: MASTER, HUB_MANAGER, DELIVERY_MANAGER, COMPANY_MANAGER
 
-# ⚒️ Technology Stack (기술 스택)
+### 주요 특징
+- **MSA 아키텍처**: 9개의 독립적인 마이크로서비스 + 공통 라이브러리
+- **DDD 패턴**: Presentation → Application → Domain → Infrastructure 계층 분리
+- **이벤트 기반 통신**: Kafka를 활용한 비동기 메시징
+- **분산 추적**: Zipkin을 통한 서비스 간 호출 모니터링
+- **외부 API 통합**: Slack, Google Gemini, Naver Maps
 
-[![Java](https://img.shields.io/badge/Java%2017-007396?style=for-the-badge&logo=java&logoColor=white)](https://www.java.com/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot%203.3.2-6DB33F?style=for-the-badge&logo=spring&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Spring Data JPA](https://img.shields.io/badge/Spring%20Data%20JPA-228B22?style=for-the-badge&logo=java&logoColor=white)](https://spring.io/projects/spring-data-jpa)
-[![Spring Security](https://img.shields.io/badge/Spring%20Security-6DB33F?style=for-the-badge&logo=spring&logoColor=white)](https://spring.io/projects/spring-security)
-[![Kafka](https://img.shields.io/badge/Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
-[![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+## 🏗️ 시스템 아키텍처
 
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL%2017-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                       API Gateway (8000)                         │
+│                    JWT Authentication                            │
+└─────────────────────────────────────────────────────────────────┘
+                                 │
+        ┌────────────────────────┼────────────────────────┐
+        │                        │                        │
+┌───────▼────────┐    ┌─────────▼────────┐    ┌─────────▼────────┐
+│  User Service  │    │   Hub Service    │    │ Company Service  │
+│     (8100)     │    │     (8200)       │    │      (8300)      │
+│                │    │                  │    │                  │
+│  - 사용자 관리  │    │  - 허브 관리      │    │  - 업체 관리      │
+│  - JWT 인증    │    │  - 경로 계산      │    │  - 허브별 업체    │
+└────────────────┘    └──────────────────┘    └──────────────────┘
 
-[![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ%20IDEA-000000?style=for-the-badge&logo=intellijidea&logoColor=white)](https://www.jetbrains.com/idea/)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/)
-[![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://swagger.io/)
-[![Slack](https://img.shields.io/badge/Slack-4A154B?style=for-the-badge&logo=slack&logoColor=white)](https://slack.com/)
-[![Notion](https://img.shields.io/badge/Notion-000000?style=for-the-badge&logo=notion&logoColor=white)](https://www.notion.so/)
+┌────────────────┐    ┌──────────────────┐    ┌──────────────────┐
+│ Order Service  │    │ Product Service  │    │ Delivery Service │
+│     (8400)     │    │      (8500)      │    │      (8600)      │
+│                │    │                  │    │                  │
+│  - 주문 관리    │    │  - 상품 관리      │    │  - 배송 추적      │
+│  - Saga 패턴   │    │  - 재고 관리      │    │  - 담당자 할당    │
+└────────────────┘    └──────────────────┘    └──────────────────┘
 
+┌────────────────────────────────────────────────────────────────┐
+│              Notification Service (8700)                       │
+│                                                                │
+│  - AI 출발 시한 계산 (Gemini API)                              │
+│  - Slack 메시지 발송                                           │
+│  - Kafka 이벤트 기반 자동 알림                                  │
+│  - 외부 API 로그 및 통계                                        │
+└────────────────────────────────────────────────────────────────┘
 
-<br>
-<br>
-
-# ⭐ Team Members (팀원)
-| name | role |  담당 파트   |                                                                       Github                                                                        |
-|:----:|:----:|:--------:|:---------------------------------------------------------------------------------------------------------------------------------------------------:|
-| 김다윤  |  팀장  | 허브, 공통모듈 | <a href="https://github.com/dyun23"><img src="https://img.shields.io/badge/Github-181717?style=for-the-badge&logo=Github&logoColor=white"></a> |
-| 박근용  |  멤버  | Slack 알림 | <a href="https://github.com/GoodNyong"><img src="https://img.shields.io/badge/Github-181717?style=for-the-badge&logo=Github&logoColor=white"></a>    |
-| 박진성  |  멤버  |    회원    |  <a href="https://github.com/Sp-PJS"><img src="https://img.shields.io/badge/Github-181717?style=for-the-badge&logo=Github&logoColor=white"></a>  |
-| 설정아  |  멤버  |    주문    |  <a href="https://github.com/AlkongDalkonge"><img src="https://img.shields.io/badge/Github-181717?style=for-the-badge&logo=Github&logoColor=white"></a>  |
-| 안소나  |  멤버  |  업체, 상품  |  <a href="https://github.com/sonaanweb"><img src="https://img.shields.io/badge/Github-181717?style=for-the-badge&logo=Github&logoColor=white"></a>   |
-| 이다인  |  멤버  |    배송    |  <a href="https://github.com/dain391"><img src="https://img.shields.io/badge/Github-181717?style=for-the-badge&logo=Github&logoColor=white"></a>    |
-
-<br>
-<br>
-
-# 🗝️ Key Features (주요 기능)
-
-- **회원**
-    - 사용자는 회원 가입 및 로그인을 진행할 수 있습니다.
-    - 회원가입이 성공하고 로그인 요청이 성공하면 서버에서 Access Token, Refresh Token을 발급하여 반환합니다.
-    - 인증, 인가
-      - AccessToken은 클라이언트 Header에 저장되고, Refresh Token은 Redis 및 HttpOnly 쿠키에 저장되어 관리되며, `게이트웨이의 GlobalFilter`를 통한 인증, 검증을 통해 통합 인증 절차를 수행합니다.
-    - 관리자 전용 조회 기능은 Redis 캐싱을 활용해 성능을 최적화하였습니다.
-
-- **허브**
-    - 전국 물류망을 구성하는 핵심 거점 정보를 관리합니다. (허브의 이름, 주소, 위도/경도 등 기본 정보 등록·수정·삭제)
-    - 허브 간 이동 경로 관리
-      - Hub to Hub Relay 구조로 이루어지기 때문에, 허브와 함께 허브 간 경로(Route) 도 통합 관리합니다.
-      - 허브 경로에는 거리, 평균 소요 시간, 연결된 허브 ID 등이 포함되며 이 정보로 전체 허브 네트워크를 그래프 구조로 구성합니다.
-      - 구성된 그래프는 Redis에 캐싱되어 `Dijkstra 알고리즘`을 통한 최단 거리·최소 시간 경로 탐색에 활용됩니다.
-      - 허브 또는 경로 데이터가 변경되면 네트워크 그래프도 자동 반영되어, 이후 배송 경로 계산 시 항상 최신 상태를 기반으로 처리됩니다.
-
-- **업체**
-    - MASTER, HUB_MANAGER 권한을 가진 사용자는 업체 등록, 수정, 삭제, 조회 기능을 수행할 수 있습니다.
-    - 업체 타입은 생산/공급 업체로 분리됩니다.
-    - 사용자는 업체 조회 시 업체 이름을 기준으로 검색할 수 있습니다.
-
-- **상품**
-    - MASTER, HUB_MANAGER, COMPANY_MANAGER 권한 사용자는 상품 등록, 수정, 조회 기능을 사용할 수 있으며, 삭제는 COMPANY_MANAGER를 제외한 권한에서만 가능합니다.
-      - 상품 조회 시 상품명을 기준으로 검색을 지원합니다.
-      - 필수 속성 검증을 통해 상품 등록 시 데이터 정합성을 보장합니다.
-    - 재고 연동
-      - 주문 서비스와의 연동을 위해 재고 차감 및 증가 기능을 제공하는 internal API를 구성하여 안정적이고 일관성 있는 재고 관리를 지원하도록 구현하였습니다.
-
-- **주문**
-    - 주문 생성: 업체, 상품 정보로 주문을 생성하며 초기 상태는 요청(REQUESTED) 상태로 설정되며, 상태 이력(History)을 자동으로 기록합니다.
-      - (REQUESTED → CONFIRMED → IN_PROGRESS → COMPLETED → CANCELED)
-    - 주문 단건 조회 및 목록 조회로 주문 기본 정보를 확인할 수 있으며, 주문 수정은 변경 가능한 기본 정보, 주문 상태 변경을 분리해 관리하였습니다.
-    - 주문 상태 이력 조회
-      - 해당 주문의 모든 상태 변경 내역을 전체 조회할 수 있습니다.
-    - 주문 취소 시에는 취소 사유와 함께, 상태 이력을 저장합니다.
-
-- **배송**
-    - 배송 생성: 주문 생성 `Kafka 이벤트`를 구독하여 배송 정보를 자동으로 생성합니다.
-      - (출발/도착 허브 정보, 수령자 정보를 함께 저장하며 기본 상태는 허브 대기(WAITING_AT_HUB)로 설정됩니다.)
-    - 배송 담당자 관리
-      - 허브 별 배송 담당자 등록 및 조회 기능을 제공합니다. 배송 상태가 허브 대기일 때만 담당자 배정이 가능합니다.
-    - 배송 상태 흐름은 허브 대기 -> 허브 이동 -> 목적지 도착 -> 배송 중 -> 완료로 이루어지며, 잘못된 상태 변경, 또는 비정상 요청 시 표준화된 예외를 반환합니다.
-
-- **알림 서비스**
-    - AI 자연어 분석을 통해 출발 시간을 계산하고, Gemini API를 이용해 사용자에게 도착 기한, 출발/목적지 허브 정보 기반으로 최적의 출발 시간을 산출하여 제공합니다.
-    - 알림 발송
-      - 자동 및 수동 알림 발송 지원, REST API, Kafka 이벤트를 통한 발송 처리
-      - `Kafka`: 주문 생성 및 배송 상태 변경 이벤트를 구독하며 멱등성 보장 구현
-    - 안정성 보장
-      - FeignClient Fallback을 적용해 user-service 연동 시 발생 가능한 NPE 위험 제거
-      - Circuit Breaker와 Fallback 패턴을 적용해 외부 API 장애 시 서비스 안정성을 확보하고, 스냅샷 패턴으로 발송 시점의 발신자 정보를 저장해 데이터 정합성 보장
-    - 조회: 발송된 알림(Slack/Gemini API)의 상세 조회를 포함해 페이징, 필터링하여 조회할 수 있습니다.
-    - 통계 및 모니터링: 알림 통계(일 별/기간 별 발송 성공, 실패율), API 통계(성공률, 평균 응답시간, 총 비용)
-
-<br>
-<br>
-
-# 🌐 ERD 및 시스템 아키텍처
-<img src="https://github.com/user-attachments/assets/8655eac9-07ce-42a3-9f91-01082bb34747" alt="ERD" width="100%" />
-<img src="https://github.com/user-attachments/assets/d70e94f2-dd90-490e-a9e1-f0a8f2aee5f1" alt="Archi" width="100%" />
-
-
-# 📂 Project Structure (프로젝트 구조)
-```plaintext
-각 서비스 모듈은 4계층 레이어드 아키텍처를 기본으로 합니다.
-└─main
-    ├─java
-    │  └─com
-    │      └─oneforlogis
-    │          └─service-module
-    │              ├─application
-    │              │  └─dto
-    │              │      ├─request
-    │              │      └─response
-    │              ├─domain
-    │              │  ├─model
-    │              │  └─repository
-    │              ├─global
-    │              ├─infrastructure
-    │              │  ├─client
-    │              │  │  └─dto
-    │              │  └─persistence
-    │              └─presentation
-    │                  └─controller
-    │                      └─internal
-    │                          └─dto
-    └─resources
+┌────────────────┐    ┌──────────────────┐    ┌──────────────────┐
+│ Eureka Server  │    │  Zipkin Server   │    │   PostgreSQL     │
+│     (8761)     │    │      (9411)      │    │      (5432)      │
+│                │    │                  │    │                  │
+│  - 서비스 등록  │    │  - 분산 추적      │    │  - 스키마 분리    │
+└────────────────┘    └──────────────────┘    └──────────────────┘
 ```
 
-<br>
-<br>
+## 🛠️ 기술 스택
 
-# ✈️ Development Workflow (개발 워크플로우)
+### Backend
+- **언어**: Java 17
+- **프레임워크**: Spring Boot 3.x
+- **MSA**: Spring Cloud (Eureka, Gateway, OpenFeign)
+- **보안**: Spring Security, JWT
+- **데이터베이스**: PostgreSQL 17
+- **메시징**: Apache Kafka
+- **캐싱**: Redis
+- **빌드**: Gradle (멀티 모듈)
 
-## 브랜치 전략, 커밋 컨벤션
-Git Flow를 기반으로 하며, 다음과 같은 브랜치를 사용합니다.
+### Infrastructure
+- **컨테이너**: Docker, Docker Compose
+- **모니터링**: Zipkin, Spring Boot Actuator
+- **API 문서**: Springdoc OpenAPI (Swagger)
 
-- **Branch**
-    - **전략**
-  
-      | Branch Type | Description                                       |
-      |-------------|---------------------------------------------------|
-      | `dev`       | 주요 개발 branch, `main`으로 merge 전 거치는 branch |
-      | `feature`   | 각자 개발할 branch, 기능 단위로 생성하기, 할 일 issue 등록 후 branch 생성 및 작업 |
+### External APIs
+- **Slack API**: 실시간 알림 발송
+- **Google Gemini API**: AI 기반 출발 시한 계산, 경로 최적화
+- **Naver Maps API**: 경유지 기반 경로 계산
 
-    - **네이밍**
-        - `{header}/#{issue number}-feature`
-        - 예) `feature/#issueNum-create-user`
+## 🚀 시작하기
 
+### 사전 요구사항
+- Java 17+
+- Docker & Docker Compose
+- Gradle 8.x+
 
-- **커밋 메시지 규칙**
-    ```bash
-    > type: 기능 요약
+### 환경 변수 설정
+`.env.example`을 참고하여 `.env` 파일을 생성하세요:
+```bash
+cp .env.example .env
+# .env 파일을 열어 필요한 값 설정
+```
 
-      - chore: 내부 파일 수정
-      - feat: 새로운 기능 구현
-      - add: feat 이외의 부수적인 코드 추가, 라이브러리 추가, 새로운 파일 생성 시
-      - fix: 코드 수정, 버그, 오류 해결
-      - del: 쓸모없는 코드 삭제
-      - docs: README나 WIKI 등의 문서 개정
-      - move: 프로젝트 내 파일이나 코드의 이동
-      - rename: 파일 이름의 변경
-      - merge: 다른 브랜치를 merge하는 경우
-      - style: 코드가 아닌 스타일 변경을 하는 경우
-      - init: Initial commit을 하는 경우
-      - refactor: 로직은 변경 없는 클린 코드를 위한 코드 수정
+### 실행 방법
 
-      ex) feat: 게시글 목록 조회 API 구현
-    ```
+#### 1. Docker Compose로 전체 시스템 실행 (권장)
+```bash
+# 컨테이너 시작
+docker-compose -f docker-compose-team.yml up -d
 
-<br>
-<br>
+# 로그 확인
+docker-compose logs -f
 
-# 📄 기술 문서
-[API 명세서 보기](https://teamsparta.notion.site/29d2dc3ef5148147b0b4ddc502359f62?v=2a02dc3ef51480b183d6000c635a5567)
+# 특정 서비스 로그 확인
+docker-compose logs -f notification-service
 
-[테이블 명세서 보기](https://teamsparta.notion.site/2a12dc3ef51480609d8be79e3a0c82ad)
+# 컨테이너 종료
+docker-compose down
+```
+
+#### 2. 로컬에서 개별 서비스 실행
+```bash
+# 전체 빌드
+./gradlew build
+
+# 특정 서비스 빌드
+./gradlew :notification-service:build
+
+# 특정 서비스 실행
+./gradlew :notification-service:bootRun
+```
+
+### 접속 정보
+- **API Gateway**: http://localhost:8000
+- **Eureka Dashboard**: http://localhost:8761
+- **Zipkin UI**: http://localhost:9411
+- **Swagger UI** (각 서비스):
+  - User: http://localhost:8100/swagger-ui.html
+  - Hub: http://localhost:8200/swagger-ui.html
+  - Company: http://localhost:8300/swagger-ui.html
+  - Order: http://localhost:8400/swagger-ui.html
+  - Product: http://localhost:8500/swagger-ui.html
+  - Delivery: http://localhost:8600/swagger-ui.html
+  - Notification: http://localhost:8700/swagger-ui.html
+
+## 📁 프로젝트 구조
+
+```
+one-for-logis/
+├── common-lib/                 # 공통 라이브러리 (BaseEntity, ApiResponse, Security)
+├── eureka-server/              # 서비스 디스커버리
+├── gateway-service/            # API Gateway
+├── user-service/               # 사용자 관리
+├── hub-service/                # 허브 및 경로 관리
+├── company-service/            # 업체 관리
+├── product-service/            # 상품 및 재고 관리
+├── order-service/              # 주문 관리
+├── delivery-service/           # 배송 관리
+├── notification-service/       # 알림 및 AI 통합
+├── docs/                       # 프로젝트 문서
+│   ├── 01-overview/            # 프로젝트 개요
+│   ├── 02-development/         # 개발 가이드
+│   ├── 03-infrastructure/      # 인프라 및 배포
+│   ├── 04-testing/             # 테스트 가이드
+│   ├── 05-api-specs/           # API 명세
+│   ├── 06-work-log/            # 작업 이력
+│   ├── 07-issues/              # Issue 상세
+│   └── 08-pull-requests/       # PR 리뷰
+├── docker/                     # Docker 초기화 스크립트
+├── scripts/                    # DB 초기화 스크립트
+├── docker-compose-team.yml     # 팀 개발 환경
+└── build.gradle                # Gradle 빌드 설정
+```
+
+## 📚 문서
+
+### 주요 문서
+- **[프로젝트 소개](docs/01-overview/project-intro.md)**: 상세한 프로젝트 개요
+- **[아키텍처](docs/01-overview/architecture.md)**: MSA 아키텍처 설계 및 서비스 구성
+- **[팀 컨벤션](docs/01-overview/team-conventions.md)**: Git, 코드 스타일, 네이밍 규칙
+- **[데이터베이스 스키마](docs/02-development/database-schema.md)**: ERD 및 테이블 명세
+- **[비즈니스 규칙](docs/02-development/business-rules.md)**: 도메인 로직 및 비즈니스 룰
+- **[테스트 가이드](docs/04-testing/testing-guide.md)**: 단위/통합/E2E 테스트 전략
+- **[Docker 환경](docs/03-infrastructure/docker-environment.md)**: Docker 설정 및 환경 변수
+
+### API 문서
+각 서비스의 Swagger UI를 통해 API 명세를 확인할 수 있습니다.
+- [Notification Service API](docs/05-api-specs/notification-service-api.md)
+
+## 🧪 테스트
+
+```bash
+# 전체 테스트 실행
+./gradlew test
+
+# 특정 서비스 테스트
+./gradlew :notification-service:test
+
+# 특정 테스트 클래스 실행
+./gradlew :notification-service:test --tests NotificationServiceTest
+```
+
+## 👥 팀 구성
+
+- **5인 팀 프로젝트**
+- 각자 2개 서비스 담당
+- 스크럼 방식 애자일 개발
+- GitHub Issue/PR 기반 협업
+- 코드 리뷰 필수
+
+## 📅 프로젝트 기간
+
+- **기획 및 설계**: 2024-10-28 ~ 11-03
+- **개발**: 2024-11-04 ~ 11-13
+- **총 기간**: 약 3주
+
+## 📝 Git Workflow
+
+### Commit Convention
+```
+type: summary (lowercase, imperative, max 50 chars)
+```
+- **Types**: feat, fix, chore, docs, refactor, test, style
+
+### Branch Strategy
+- `main`: Production (사용하지 않음)
+- `dev`: 통합 브랜치
+- `feature/#issueNum-description`: 새 기능
+- `fix/#issueNum-description`: 버그 수정
+
+### Pull Request
+1. Issue 생성
+2. 브랜치 생성 (feature/#issueNum-description)
+3. 개발 및 테스트
+4. PR 생성 (→ dev)
+5. 코드 리뷰
+6. 승인 후 Merge
+
+## 🔐 보안
+
+- **JWT 인증**: Access Token (15분) + Refresh Token (7일)
+- **4단계 권한**: MASTER > HUB_MANAGER > DELIVERY_MANAGER > COMPANY_MANAGER
+- **Gateway 인증**: JWT 검증 후 사용자 컨텍스트 헤더 추가
+- **서비스 권한 검사**: @PreAuthorize 기반 권한 검증
+
+## 🤝 기여
+
+이 프로젝트는 팀 프로젝트로 진행되었으며, 외부 기여는 받지 않습니다.
+
+## 📄 라이센스
+
+This project is for educational purposes only.
+
+## 📞 문의
+
+프로젝트 관련 문의는 GitHub Issues를 이용해주세요.
+
+---
+
+**one-for-logis** - 물류의 모든 과정을 하나로 연결하는 스마트 통합 물류 플랫폼
